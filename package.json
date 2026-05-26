@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "pdf-parse": "^2.4.5"
+  },
+  "dependencies": {
+    "canvas": "^3.2.3",
+    "pdf-to-img": "^6.1.0",
+    "pdf2img": "^0.5.0",
+    "pdfjs-dist": "^5.7.284",
+    "tesseract.js": "^7.0.0"
+  }
+}

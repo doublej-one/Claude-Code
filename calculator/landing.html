@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI싱크클럽 — AI 스터디 모임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --sky: #38bdf8;
+      --mint: #67e8f9;
+      --indigo: #818cf8;
+      --bg-0: #000000;
+      --bg-1: #0a0e27;
+      --bg-2: #0d1b4b;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Inter', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(170deg, var(--bg-0) 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+      min-height: 100vh;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* 배경 그리드 패턴 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 컬러 오브 (ambient glow) */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-blue {
+      width: 600px;
+      height: 600px;
+      background: rgba(56, 189, 248, 0.12);
+      top: -200px;
+      right: -100px;
+    }
+    .orb-indigo {
+      width: 500px;
+      height: 500px;
+      background: rgba(129, 140, 248, 0.10);
+      bottom: -150px;
+      left: -100px;
+    }
+
+    /* 히어로 섹션 */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px 80px;
+    }
+
+    /* AI 배지 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.06);
+      color: var(--sky);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sky);
+      box-shadow: 0 0 8px var(--sky);
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    /* 메인 헤드라인 */
+    .headline {
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, var(--sky) 70%, var(--mint) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 28px;
+      animation: fadeInUp 0.6s 0.15s ease both;
+    }
+
+    /* 서브타이틀 */
+    .subtitle {
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.6;
+      max-width: 560px;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.6s 0.3s ease both;
+    }
+
+    /* 설명 텍스트 */
+    .description {
+      font-size: clamp(14px, 1.8vw, 16px);
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.7;
+      max-width: 480px;
+      margin-bottom: 52px;
+      animation: fadeInUp 0.6s 0.45s ease both;
+    }
+
+    /* CTA 버튼 그룹 */
+    .cta-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.6s 0.6s ease both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      border: none;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky), var(--mint));
+      color: #030d1a;
+      box-shadow: 0 4px 24px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--sky);
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    /* 화살표 아이콘 */
+    .btn-arrow {
+      font-size: 16px;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-primary:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    /* 스크롤 힌트 */
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: fadeInUp 0.6s 0.9s ease both;
+    }
+
+    .scroll-arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+      transform: rotate(45deg);
+      animation: bounce 1.8s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50%       { transform: rotate(45deg) translateY(6px); }
+    }
+
+    /* 등장 애니메이션 */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 통계 카드 (히어로 하단) */
+    .stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 64px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.6s 0.75s ease both;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--sky));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 0.06em;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.1);
+      align-self: center;
+    }
+
+    /* 모바일 반응형 */
+    @media (max-width: 480px) {
+      .cta-group {
+        flex-direction: column;
+        width: 100%;
+        max-width: 280px;
+      }
+
+      .btn {
+        justify-content: center;
+      }
+
+      .stats {
+        gap: 20px;
+      }
+
+      .stat-divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 배경 컬러 오브 -->
+  <div class="orb orb-blue"></div>
+  <div class="orb orb-indigo"></div>
+
+  <section class="hero">
+
+    <!-- AI 배지 -->
+    <div class="badge">
+      <span class="badge-dot"></span>
+      AI Study Group
+    </div>
+
+    <!-- 메인 헤드라인 -->
+    <h1 class="headline">AI싱크클럽</h1>
+
+    <!-- 서브타이틀 -->
+    <p class="subtitle">AI를 함께 배우고, 함께 성장하는 스터디 모임</p>
+
+    <!-- 설명 텍스트 -->
+    <p class="description">
+      최신 AI 기술과 트렌드를 함께 탐구합니다.<br>
+      매주 모여 논문을 읽고, 프로젝트를 만들고, 인사이트를 나눕니다.
+    </p>
+
+    <!-- CTA 버튼 -->
+    <div class="cta-group">
+      <a href="#" class="btn btn-primary">
+        참여 신청하기
+        <span class="btn-arrow">→</span>
+      </a>
+      <a href="#" class="btn btn-secondary">
+        더 알아보기
+      </a>
+    </div>
+
+    <!-- 통계 -->
+    <div class="stats">
+      <div class="stat-item">
+        <span class="stat-value">48+</span>
+        <span class="stat-label">멤버</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value">12+</span>
+        <span class="stat-label">진행 세션</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value">매주</span>
+        <span class="stat-label">정기 모임</span>
+      </div>
+    </div>
+
+    <!-- 스크롤 힌트 -->
+    <div class="scroll-hint">
+      <div class="scroll-arrow"></div>
+    </div>
+
+  </section>
+
+</body>
+</html>

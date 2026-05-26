@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계산기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 30% 20%, #2a1a4e 0%, #0d0d1a 60%, #0a0a12 100%);
+      font-family: 'Segoe UI', sans-serif;
+      perspective: 1200px;
+    }
+
+    .scene {
+      transform-style: preserve-3d;
+      transform: rotateX(8deg) rotateY(-4deg);
+      transition: transform 0.3s ease;
+    }
+
+    .scene:hover {
+      transform: rotateX(4deg) rotateY(-2deg);
+    }
+
+    .calculator {
+      background: linear-gradient(145deg, #2e2e5e 0%, #1a1a3a 40%, #12122a 100%);
+      border-radius: 24px;
+      padding: 28px;
+      width: 340px;
+      position: relative;
+      transform-style: preserve-3d;
+
+      box-shadow:
+        0 2px 0 #3a3a7a,
+        0 4px 0 #2a2a5a,
+        0 6px 0 #1e1e46,
+        0 8px 0 #161638,
+        0 10px 0 #10102a,
+        0 12px 0 #0c0c1e,
+        0 14px 0 #080812,
+        0 30px 60px rgba(0,0,0,0.7),
+        0 60px 100px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        inset 0 0 40px rgba(100,80,200,0.05);
+
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* 계산기 옆면 효과 */
+    .calculator::before {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 8px;
+      right: 8px;
+      height: 14px;
+      background: linear-gradient(to bottom, #0c0c1e, #06060f);
+      border-radius: 0 0 20px 20px;
+      transform: translateZ(-1px);
+    }
+
+    .display {
+      background: linear-gradient(160deg, #0a2040 0%, #061428 60%, #040e1e 100%);
+      border-radius: 16px;
+      padding: 20px 18px 14px;
+      margin-bottom: 24px;
+      text-align: right;
+      position: relative;
+
+      box-shadow:
+        inset 0 4px 16px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(0,0,0,0.8),
+        inset 0 -1px 0 rgba(255,255,255,0.04),
+        0 1px 0 rgba(255,255,255,0.06);
+
+      border: 1px solid rgba(0,0,0,0.5);
+    }
+
+    /* 디스플레이 스크린 반사 */
+    .display::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      border-radius: 16px 16px 0 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.04), transparent);
+      pointer-events: none;
+    }
+
+    .display .expression {
+      color: #5a7aaa;
+      font-size: 13px;
+      min-height: 20px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .display .result {
+      color: #c8e0ff;
+      font-size: 38px;
+      font-weight: 200;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 0 20px rgba(100,160,255,0.4), 0 0 40px rgba(100,160,255,0.15);
+      letter-spacing: -1px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* 버튼 공통 — 3D 눌림 효과 */
+    button {
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+      outline: none;
+      letter-spacing: 0.3px;
+    }
+
+    button:active {
+      transform: translateY(4px) scale(0.97);
+    }
+
+    /* 숫자 버튼 */
+    .btn-number {
+      background: linear-gradient(160deg, #2c2c60 0%, #1e1e48 50%, #181838 100%);
+      color: #d0d8f0;
+      box-shadow:
+        0 6px 0 #0e0e28,
+        0 8px 12px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        inset 0 -1px 0 rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.06);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .btn-number:active {
+      box-shadow:
+        0 2px 0 #0e0e28,
+        0 3px 6px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(0,0,0,0.2),
+        inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* 연산자 버튼 */
+    .btn-operator {
+      background: linear-gradient(160deg, #c43060 0%, #a02050 50%, #801840 100%);
+      color: #ffe0ea;
+      box-shadow:
+        0 6px 0 #4a0820,
+        0 8px 12px rgba(180,30,70,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.2),
+        inset 0 -1px 0 rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.08);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .btn-operator:active {
+      box-shadow:
+        0 2px 0 #4a0820,
+        0 3px 8px rgba(180,30,70,0.3),
+        inset 0 1px 0 rgba(0,0,0,0.2),
+        inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* 특수 버튼 */
+    .btn-special {
+      background: linear-gradient(160deg, #1e3a6a 0%, #142a52 50%, #0e2040 100%);
+      color: #80b4ff;
+      box-shadow:
+        0 6px 0 #060e1e,
+        0 8px 12px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.1),
+        inset 0 -1px 0 rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.06);
+      text-shadow: 0 0 12px rgba(80,140,255,0.4);
+    }
+
+    .btn-special:active {
+      box-shadow:
+        0 2px 0 #060e1e,
+        0 3px 6px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(0,0,0,0.2),
+        inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* = 버튼 */
+    .btn-equals {
+      background: linear-gradient(160deg, #d44070 0%, #b02858 50%, #901848 100%);
+      color: white;
+      grid-column: span 2;
+      box-shadow:
+        0 6px 0 #500820,
+        0 8px 16px rgba(200,40,90,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.25),
+        inset 0 -1px 0 rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      font-size: 22px;
+    }
+
+    .btn-equals:active {
+      box-shadow:
+        0 2px 0 #500820,
+        0 3px 10px rgba(200,40,90,0.4),
+        inset 0 1px 0 rgba(0,0,0,0.2),
+        inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    button:hover {
+      filter: brightness(1.12);
+    }
+
+    /* 배경 조명 효과 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(ellipse, rgba(80,40,180,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -10%;
+      right: -10%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(ellipse, rgba(180,30,80,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="calculator">
+      <div class="display">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+      </div>
+      <div class="buttons">
+        <button class="btn-special" onclick="clearAll()">AC</button>
+        <button class="btn-special" onclick="toggleSign()">+/-</button>
+        <button class="btn-special" onclick="percent()">%</button>
+        <button class="btn-operator" onclick="inputOperator('/')">÷</button>
+
+        <button class="btn-number" onclick="inputDigit('7')">7</button>
+        <button class="btn-number" onclick="inputDigit('8')">8</button>
+        <button class="btn-number" onclick="inputDigit('9')">9</button>
+        <button class="btn-operator" onclick="inputOperator('*')">×</button>
+
+        <button class="btn-number" onclick="inputDigit('4')">4</button>
+        <button class="btn-number" onclick="inputDigit('5')">5</button>
+        <button class="btn-number" onclick="inputDigit('6')">6</button>
+        <button class="btn-operator" onclick="inputOperator('-')">−</button>
+
+        <button class="btn-number" onclick="inputDigit('1')">1</button>
+        <button class="btn-number" onclick="inputDigit('2')">2</button>
+        <button class="btn-number" onclick="inputDigit('3')">3</button>
+        <button class="btn-operator" onclick="inputOperator('+')">+</button>
+
+        <button class="btn-number btn-zero" onclick="inputDigit('0')">0</button>
+        <button class="btn-number" onclick="inputDot()">.</button>
+        <button class="btn-equals" onclick="calculate()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let current = '0';
+    let previous = '';
+    let operator = null;
+    let justCalculated = false;
+
+    const resultEl = document.getElementById('result');
+    const expressionEl = document.getElementById('expression');
+    const scene = document.getElementById('scene');
+
+    // 마우스 이동에 따라 3D 기울기 변화
+    document.addEventListener('mousemove', (e) => {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const dx = (e.clientX - cx) / cx;
+      const dy = (e.clientY - cy) / cy;
+      const rx = 8 - dy * 6;
+      const ry = -4 + dx * 6;
+      scene.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      scene.style.transform = 'rotateX(8deg) rotateY(-4deg)';
+    });
+
+    function updateDisplay() {
+      resultEl.textContent = current;
+    }
+
+    function inputDigit(digit) {
+      if (justCalculated) {
+        current = digit;
+        justCalculated = false;
+      } else {
+        current = current === '0' ? digit : current + digit;
+      }
+      updateDisplay();
+    }
+
+    function inputDot() {
+      if (justCalculated) {
+        current = '0.';
+        justCalculated = false;
+      } else if (!current.includes('.')) {
+        current += '.';
+      }
+      updateDisplay();
+    }
+
+    function inputOperator(op) {
+      justCalculated = false;
+      if (operator && previous !== '') {
+        calculate(true);
+      }
+      previous = current;
+      operator = op;
+      current = '0';
+      const opDisplay = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+      expressionEl.textContent = previous + ' ' + opDisplay[op];
+    }
+
+    function calculate(chained = false) {
+      if (!operator || previous === '') return;
+      const a = parseFloat(previous);
+      const b = parseFloat(current);
+      let result;
+      switch (operator) {
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
+        case '/': result = b !== 0 ? a / b : 'Error'; break;
+      }
+      if (!chained) {
+        const opDisplay = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+        expressionEl.textContent = previous + ' ' + opDisplay[operator] + ' ' + current + ' =';
+      }
+      current = result === 'Error' ? 'Error' : String(parseFloat(result.toFixed(10)));
+      operator = null;
+      previous = '';
+      justCalculated = !chained;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = '0';
+      previous = '';
+      operator = null;
+      justCalculated = false;
+      expressionEl.textContent = '';
+      updateDisplay();
+    }
+
+    function toggleSign() {
+      if (current !== '0' && current !== 'Error') {
+        current = current.startsWith('-') ? current.slice(1) : '-' + current;
+        updateDisplay();
+      }
+    }
+
+    function percent() {
+      if (current !== 'Error') {
+        current = String(parseFloat(current) / 100);
+        updateDisplay();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') inputDigit(e.key);
+      else if (e.key === '.') inputDot();
+      else if (e.key === '+') inputOperator('+');
+      else if (e.key === '-') inputOperator('-');
+      else if (e.key === '*') inputOperator('*');
+      else if (e.key === '/') { e.preventDefault(); inputOperator('/'); }
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Escape') clearAll();
+      else if (e.key === 'Backspace') {
+        if (current.length > 1) current = current.slice(0, -1);
+        else current = '0';
+        updateDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
